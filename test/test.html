@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>ChatGPT - Projet test</title>
+<pre id="out">Test en cours…</pre>
+<article data-testid="conversation-turn-1" data-turn="user"><div data-message-author-role="user"><div style="white-space: pre-wrap">Bonjour
+
+
+ligne 2 avec &lt;div&gt;</div></div></article>
+<article data-testid="conversation-turn-2" data-turn="assistant"><div data-message-author-role="assistant">
+  <h2>Titre</h2>
+  <p>Du <strong>gras</strong>, du <code>code</code> et un <a href="https://example.com/?utm_source=chatgpt.com">lien</a>.</p>
+  <ol start="3"><li><p>un</p><ul><li>sous</li></ul></li><li>deux<pre><div>Python<button>Copier</button></div><code>a = 1
+
+
+b = 2
+</code></pre></li></ol>
+  <table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1|2</td><td>3</td></tr></tbody></table>
+  <pre><div class="cm-content"><div class="cm-line">x</div><div class="cm-line"></div><div class="cm-line">```</div></div></pre>
+  <p><span class="katex"><span>rendu</span><annotation encoding="application/x-tex">x^2</annotation></span></p>
+</div></article>
+<article data-testid="conversation-turn-3" data-turn="user" id="late"></article>
+<article data-testid="conversation-turn-5" data-turn="assistant"><img width="100" height="10" alt="un chat" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></article>
+<script src="../extension/lang.js"></script>
+<script src="../extension/secrets.js"></script>
+<script src="../extension/extract.js"></script>
+<script src="../extension/save.js"></script>
+<script src="../extension/trigger.js"></script>
+<script src="../extension/panel.js"></script>
+<script>
+(async () => {
+  const fails = [];
+  const check = (name, ok) => { if (!ok) fails.push(name); };
+  // Message chargé en retard, comme sur une longue discussion.
+  setTimeout(() => { late.innerHTML = '<div data-message-author-role="user">tardif</div>'; }, 1200);
+  const r = await exportConversation();
+  const has = (name, s) => check(name, r.markdown.includes(s));
+  check('titre', r.title === 'Projet test');
+  check('nombre', r.count === 4);
+  has('texte brut', '=== U 1 ===\nBonjour\n\n\nligne 2 avec <div>');
+  has('titre h2', '## Titre');
+  has('inline', 'Du **gras**, du `code` et un [lien](https://example.com/).');
+  has('liste', '3. un\n\n   - sous\n4. deux');
+  check('code en liste', /   ```python\n   a = 1\n *\n *\n   b = 2\n   ```/.test(r.markdown));
+  has('tableau', '| A | B |\n| --- | --- |\n| 1\\|2 | 3 |');
+  has('codemirror', '````\nx\n\n```\n````');
+  has('maths', '$x^2$');
+  has('tardif', '=== U 3 ===\ntardif');
+  has('image', '[image non exportée : un chat]');
+  check('avertissements', r.warnings.length === 2 && r.warnings[0].includes('milieu'));
+
+  // Autre version de la page : ni articles ni numéros.
+  document.querySelectorAll('article').forEach(a => a.remove());
+  const none = await exportConversation().catch(e => e.message);
+  check('page inconnue', /^Aucun message/.test(none) && !diagnose().includes('Bonjour'));
+  document.body.insertAdjacentHTML('beforeend', `<ol data-conversation-transcript>
+    <li id="m1" data-message-role="user"><div data-user-message-copy>Question</div><button>Copier</button></li>
+    <li id="m2" data-message-role="assistant"><h3>ChatGPT a dit</h3><div data-assistant-markdown><div data-assistant-reasoning-summary>Réflexion</div><p>Réponse</p></div></li></ol>`);
+  const v2 = await exportConversation();
+  check('nouvelle page', v2.count === 2 && !v2.warnings.length && v2.markdown.endsWith('\n=== U 1 ===\nQuestion\n\n=== A 2 ===\nRéponse\n'));
+
+  // Page d'un compte connecté : seuls les messages proches de l'écran existent dans la page.
+  document.querySelector('ol[data-conversation-transcript]').remove();
+  document.body.insertAdjacentHTML('beforeend', '<div id="box" style="height:200px;overflow-y:auto"><div style="height:3000px;position:relative"></div></div>');
+  let renders = 0;
+  const render = () => {
+    const from = Math.floor(box.scrollTop / 150);
+    box.firstChild.innerHTML = Array.from({ length: 20 }, (_, i) => i).filter(i => (i >= from - 2 && i < from + 3) || i > 17) // le dernier échange reste toujours affiché
+      .filter(i => i !== 3 || (from >= 2 && ++renders > 2)).map( // la réponse 3 apparaît après la question 4
+      i =>
+      `<div data-turn-key="t${i >> 1}" data-transcript-key="${i % 2 ? 'assistant' : 'user'}-0" style="position:absolute;top:${i * 150}px;height:150px;overflow:hidden"><div style="display:contents"><h4 class="sr-only" data-conversation-role="${i % 2 ? 'assistant' : 'user'}">Titre invisible</h4>` + (i % 2
+        ? `<div>Activité</div><div data-response-body><div>R${i} ${i === 5 ? '<button aria-label="Open preview of resultat.xlsx">resultat.xlsx</button><button>exemple.com</button>' : ''}<span data-math-source="y_${i}" data-math-display="false">rendu</span></div><ul><div><li>point</li></div></ul><div data-code-block="true" data-language="python"><div data-markdown-copy="exclude">Python</div><div data-code-block-source><code>a\n\n\nb</code></div></div></div>`
+        : (i === 2 ? '<span><button aria-label="cours.pdf"></button><span>cours.pdf</span><span>PDF</span></span><span><button aria-label="Notes sans extension"></button><span>Notes sans extension</span></span><div><button aria-label="Copy message"></button></div><span title="passage cité">passage…</span>' : '') + `<div data-user-message-bubble>Q${i}</div>`) + '</div></div>').join('');
+  };
+  const timer = setInterval(render, 700); // affichage en retard, sans dépendre des événements de défilement
+  box.scrollTop = 99999;
+  await new Promise(r => setTimeout(r, 1500));
+  const v3 = await exportConversation();
+  const order = [...v3.markdown.matchAll(/^[QR](\d+)/gm)].map(m => +m[1]).join();
+  check('page virtualisée', v3.count === 20 && order === Array.from({ length: 20 }, (_, i) => i).join());
+  check('réponses présentes', v3.warnings.length === 1);
+  check('fichiers', v3.warnings[0].startsWith("3 fichier(s) non inclus dans l'export : cours.pdf, Notes sans extension, resultat.xlsx.")
+    && v3.markdown.includes('=== U 3 ===\n[fichier : cours.pdf]\n\n[fichier : Notes sans extension]\n\n> passage cité\n\nQ2')
+    && v3.markdown.includes('R5 [fichier : resultat.xlsx]$y_5$') && !/Copy|exemple\.com/.test(v3.markdown));
+  check('contenu virtualisé', v3.markdown.includes('=== A 2 ===\nR1 $y_1$\n\n- point\n\n```python\na\n\n\nb\n```') && !/Activité|rendu|invisible|Python/.test(v3.markdown));
+  check('diagnostic anonyme', diagnose().includes('data-response-body') && !/point|Activité|R19|y_19/.test(diagnose()));
+
+  clearInterval(timer);
+  box.remove();
+  document.body.insertAdjacentHTML('beforeend', '<div><h4 class="sr-only" data-conversation-role="user">Titre</h4></div>');
+  const empty = document.body.lastElementChild;
+  // Gemini : question et réponse dans le même conteneur, formules et code à sa façon.
+  empty.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="g"><div id="c1"><section data-test-id="user-query"><button aria-label="Aperçu"></button><div data-testid="user-prompt-bubble"><div data-testid="user-prompt-content"><p>Salut</p></div></div><div data-testid="user-turn-actions"><button>Modifier</button></div></section>
+    <section data-test-id="model-response" data-turn-status="settled"><div data-inline-copy-host><div><div data-inline-copy-host><p>à<b> <i>l'école </i></b><button role="link"><span>Esisar</span><span data-hide-from-message-actions>Cliquer</span></button><a href="https://maps.example"></a>. <b>Oui</b> <span data-math="x_1"><span>rendu</span></span></p><div data-math="y^2"><span>rendu</span></div>
+    <div data-testid="code-block"><div><span>C++</span><div><button>Copier</button></div></div><div role="region"><pre><code>int a;\n\n\nint b;</code></pre></div></div></div></div><div data-hide-from-message-actions>Suggestion</div></div><div role="toolbar">Actions</div></section></div>
+    <div id="c2" style="margin-top:400px"><section data-test-id="user-query"><div data-testid="user-prompt-content"><p>Fin</p></div></section><section data-test-id="model-response"><div data-inline-copy-host><p>Ok</p></div></section></div></div>`);
+  const v4 = await exportConversation();
+  check('Gemini', v4.count === 4 && !v4.warnings.length && v4.markdown.endsWith('\n=== U 1 ===\nSalut\n\n=== A 2 ===\nà ***l\'école*** Esisar. **Oui** $x_1$\n\n$$y^2$$\n\n```c++\nint a;\n\n\nint b;\n```\n\n=== U 3 ===\nFin\n\n=== A 4 ===\nOk\n'));
+  // Claude : numéros et total dans la page, brouillon, fichier créé, élément interactif.
+  g.innerHTML = '';
+  document.body.insertAdjacentHTML('beforeend', `<div id="cl">
+    <article data-transcript-row data-perf-row="human" data-message-position="1" data-message-count="5"><h3 class="sr-only">Vous</h3><div data-testid="user-message"><p>Salut</p></div><button aria-label="Modifier"></button></article>
+    <article data-transcript-row data-perf-row="assistant" data-message-position="2" data-message-count="5"><div data-testid="TurnStatus"><span>Réflexion</span><img width="100" height="10" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div><div data-reply-words><div class="standard-markdown"><p>Voici</p></div></div>
+      <div data-hosted-part><label>Objet</label><textarea data-copy-as-text="true"></textarea><div>doublon</div></div><div data-hosted-part><span data-testid="file-card-open">notes.md</span></div><div data-hosted-part><p>Carte</p></div><div data-hosted-part></div></article>
+    <article data-transcript-row data-perf-row="assistant" data-message-position="4" data-message-count="5"><div data-reply-words><p>Quatre</p></div></article></div>`);
+  cl.querySelector('textarea').value = 'Bonjour\n\n\nFin';
+  globalThis.repriseTrace = [];
+  const slow = setInterval(() => { // le message 3 s'affiche après le 4
+    if (repriseTrace.length < 2) return;
+    clearInterval(slow);
+    setTimeout(() => cl.lastElementChild.insertAdjacentHTML('beforebegin', '<article data-transcript-row data-perf-row="human" data-message-position="3" data-message-count="5"><div data-testid="user-message"><p>Trois</p></div></article>'), 500);
+  }, 20);
+  const v5 = await exportConversation();
+  check('Claude', v5.count === 4 && v5.warnings.length === 3 && v5.warnings[0].startsWith('1 message(s) sur 5')
+    && v5.markdown.endsWith('\n=== U 1 ===\nSalut\n\n=== A 2 ===\n[fichier : notes.md]\n\nVoici\n\nBonjour\n\n\nFin\n\n[élément interactif non exporté]\n\n=== U 3 ===\nTrois\n\n=== A 4 ===\nQuatre\n'));
+  cl.remove();
+  g.innerHTML = '<a href="/chat/4"><b data-row-name>Quatre</b><time>hier</time></a><a href="/c/1">Un</a><a href="/c/1">Un</a><a data-conversation-id="c_2" href="/app/2">Deux</a><a href="/app/plans">Autre</a>';
+  g.insertAdjacentHTML('beforeend', '<div style="height:900px"></div>');
+  g.style.cssText = 'height:100px;overflow-y:auto';
+  const more = setInterval(() => { // la suite ne se charge que tout en bas
+    if (g.scrollTop + g.clientHeight > g.scrollHeight - 5 && !g.querySelector('[href="/c/3"]')) g.insertAdjacentHTML('beforeend', '<a href="/c/3">Trois</a>');
+  }, 100);
+  const listed = await listConversations();
+  clearInterval(more);
+  check('liste', listed.map(d => d.titre).join() === 'Quatre,Un,Deux,Trois' && listed[2].url === location.origin + '/app/2');
+  g.remove();
+  document.body.append(empty);
+  check('tout vide', /illisible/.test(await exportConversation().catch(e => e.message)) && diagnose().includes('lecture : U 0'));
+
+  // Export lancé par Claude : secrets masqués, et la page ne reçoit pas le texte.
+  document.querySelector('[data-conversation-role]').parentElement.insertAdjacentHTML('beforeend', '<div data-user-message-bubble>mdp: hunter22</div>');
+  const saved = [];
+  const { click } = HTMLAnchorElement.prototype;
+  const { createObjectURL } = URL;
+  HTMLAnchorElement.prototype.click = function () { saved.push(this.download); };
+  URL.createObjectURL = blob => { saved.push(blob); return createObjectURL.call(URL, blob); };
+  document.dispatchEvent(new Event('reprise-export'));
+  document.dispatchEvent(new Event('reprise-export')); // un double appel ne crée qu'un fichier
+  const status = () => document.documentElement.dataset.repriseStatus;
+  while (status().includes('en cours')) await new Promise(r => setTimeout(r, 200));
+  HTMLAnchorElement.prototype.click = click;
+  URL.createObjectURL = createObjectURL;
+  check('export par Claude', saved.length === 2 && saved[1].startsWith('chatgpt-projet-test-') && !/hunter22/.test(await saved[0].text() + status())
+    && JSON.parse(status()).secretsMasqués === 1 && JSON.parse(status()).messages === 1);
+
+  // Export en anglais puis en espagnol : seuls les avertissements et les erreurs changent, pas les repères du fichier.
+  document.body.insertAdjacentHTML('beforeend', '<div id="lg"><article data-testid="conversation-turn-4" data-turn="user"><div data-message-author-role="user">Hola</div></article></div>');
+  repriseLang = 'es';
+  const es = await exportConversation();
+  repriseLang = 'en';
+  check('langues', es.warnings[0] === 'Parece que falta el principio de la conversación.' && /^avertissements: /m.test(es.markdown) && tr('a', 'b', 'c') === 'b');
+  lg.remove();
+  repriseLang = 'fr';
+
+  Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+  check('onglet masqué', /masqué pendant la lecture/.test(await exportConversation().catch(e => e.message)));
+  delete document.hidden;
+
+  // Passage à une autre IA : seule une fiche est collée, jamais sur un brouillon, et la page ne voit rien d'autre.
+  out.insertAdjacentHTML('afterend', '<div id="saisie" contenteditable="true" role="textbox"></div>');
+  const { execCommand } = document;
+  let clip, seen = 0;
+  saisie.addEventListener('paste', () => seen++);
+  document.execCommand = (command, _, typed) => {
+    if (command === 'insertText') return saisie.append(typed);
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', clip);
+    if (saisie.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))) saisie.append(clip);
+  };
+  const paste = async (text, draft = '') => { clip = text; saisie.textContent = draft; await pasteHandoff(); return saisie.textContent; };
+  const card = "Voici la fiche d'une discussion commencée avec Claude.";
+  check('coller en espagnol', await paste('Aquí tienes la ficha de una conversación empezada con Claude.') !== '');
+  seen = 0;
+  const { confirm } = window;
+  let asked = 0, answer = false;
+  window.confirm = () => (asked++, answer);
+  check('brouillon', await paste('mot de passe', 'brouillon') === 'brouillon' && asked === 0 && await paste(card, 'brouillon') === 'brouillon' && asked === 1 && seen === 0);
+  answer = true;
+  check('à la suite', await paste(card, 'brouillon') === `brouillon ${card}` && seen === 1);
+  window.confirm = confirm;
+  seen = 0;
+  check('coller', await paste('mot de passe') === '' && seen === 0 && await paste(card) === card && seen === 1);
+  document.execCommand = execCommand;
+  saisie.remove();
+
+  check('fins de ligne', keepBlankLines('a\r\n\r\nb') === 'a\n\u0001\nb');
+
+  const s = maskSecrets('clé sk-proj-abcdefghijklmnop1234, contraseña: hunter22, postgres://u:p4ss@h/db, le token est utile');
+  const v = 'Zq7!fakeVal99';
+  const leaks = [`mdp: ${v}`, `Mon mot de passe est ${v}`, `le mdp c'est ${v}`, `Mot de passe **${v}**`, `my password is ${v}`, `mi contraseña es ${v}`, `clave: ${v}`, `passphrase: ${v}`,
+    `DB_PASS=${v}`, `"db_password": "${v}"`, `SECRET_KEY = '${v}'`, `apiKey: "${v}"`, 'code PIN : 4821', `| mot de passe | ${v} |`, `mysql -u root -p${v}`, 'Authorization: Basic dXNlcjpaZmFrZVZhbDk5OTk=',
+    'npm_abcdefghijklmnopqrstuvwxyz0123456789', '4242 4242 4242 4242', 'FR76 3000 6000 0112 3456 7890 189'];
+  const missed = leaks.filter(x => /Zq7|Val99|4821|dXNl|npm_|4242|FR76/.test(maskSecrets(x).text));
+  check(`secrets oubliés : ${missed.join(' ; ')}`, !missed.length);
+  const plain = ['le token est utile', 'un mot de passe est obligatoire', 'la contraseña es obligatoria', 'la clave: importante', 'password reset page', 'max_tokens: 100000', 'password: string', 'const token = getToken()', 'commande 4242 4242 4242 4243'];
+  const wrong = plain.filter(x => maskSecrets(x).count);
+  check(`masqués à tort : ${wrong.join(' ; ')}`, !wrong.length);
+  check('secrets', s.count === 3 && !/hunter22|p4ss|abcdefgh/.test(s.text) && s.text.includes('le token est utile'));
+  out.textContent = fails.length ? `ÉCHEC : ${fails.join(', ')}\n\n${r.markdown}\n${s.text}\n${v2.markdown}\n${v3.markdown}\n${v4.markdown}` : 'OK';
+})().catch(e => { out.textContent = `ÉCHEC : ${e.stack}`; });
+</script>
+</html>

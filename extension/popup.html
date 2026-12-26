@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Relay</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f9f8; --card: #fff; --line: #dbe5e3; --ink: #10201f; --soft: #56696a;
+    --brand: #0f766e; --on-brand: #fff; --glow: #0f766e33;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1718; --card: #122224; --line: #22383a; --ink: #eaf4f2; --soft: #93aaa9;
+      --brand: #5eead4; --on-brand: #06201d; --glow: #5eead42e;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { width: 320px; margin: 0; padding: 18px; background: var(--bg); color: var(--ink); font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  header img { width: 40px; height: 40px; }
+  h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+  header p { margin: 1px 0 0; color: var(--soft); font-size: 12.5px; }
+  button { display: block; width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .1s; }
+  button:not(#export) { margin-top: 8px; }
+  button:hover { border-color: var(--brand); }
+  button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  button:active { transform: scale(.985); }
+  button:disabled { opacity: .6; cursor: progress; }
+  button strong { display: block; font-weight: 600; }
+  button span { color: var(--soft); font-size: 12.5px; }
+  .primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); box-shadow: 0 6px 18px var(--glow); }
+  .primary span { color: inherit; opacity: .82; }
+  select { margin-left: auto; align-self: flex-start; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; font: inherit; font-size: 12.5px; }
+  select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  #status { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--brand); border-radius: 0 8px 8px 0; background: var(--card); font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
+  #status:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } button:active { transform: none; } }
+</style>
+<header>
+  <img src="icons/128.png" alt="">
+  <div><h1>Relay</h1><p data-en="Take this conversation to Claude." data-es="Lleva esta conversación a Claude.">Emporte cette discussion dans Claude.</p></div>
+  <select id="lang" aria-label="Langue, Language, Idioma"><option value="fr" lang="fr" title="Français">FR</option><option value="en" lang="en" title="English">EN</option><option value="es" lang="es" title="Español">ES</option></select>
+</header>
+<button id="export" class="primary"><strong data-en="Export the conversation" data-es="Exportar la conversación">Exporter la discussion</strong><span data-en="A Markdown file, ready to continue" data-es="Un archivo Markdown, listo para continuar">Un fichier Markdown, prêt à reprendre</span></button>
+<div id="choice" hidden>
+  <button id="masked"><strong data-en="Hide secrets and export" data-es="Ocultar los secretos y exportar">Masquer les secrets et exporter</strong><span data-en="Recommended if you share the file" data-es="Recomendado si compartes el archivo">Conseillé si tu partages le fichier</span></button>
+  <button id="raw"><strong data-en="Export as is" data-es="Exportar tal cual">Exporter tel quel</strong></button>
+</div>
+<button id="brief"><strong data-en="Copy the summary request" data-es="Copiar la petición de ficha">Copier la demande de fiche</strong><span data-en="Paste it before exporting, to save tokens" data-es="Pégala antes de exportar, para ahorrar tokens">À coller avant d'exporter, pour économiser des tokens</span></button>
+<button id="diagnostic" hidden><strong data-en="Copy the diagnostic" data-es="Copiar el diagnóstico">Copier le diagnostic</strong><span data-en="Without the content of your conversation" data-es="Sin el contenido de tu conversación">Sans le contenu de ta discussion</span></button>
+<p id="status" role="status"></p>
+<script src="lang.js"></script>
+<script src="secrets.js"></script>
+<script src="save.js"></script>
+<script src="popup.js"></script>
+</html>

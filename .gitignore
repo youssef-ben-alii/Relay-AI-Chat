@@ -1,0 +1,7 @@
+# Discussions exportées : personnelles, à ne jamais publier.
+output/
+chatgpt-*.md
+gemini-*.md
+claude-*.md
+*.fiche.md
+reprise-*.json
