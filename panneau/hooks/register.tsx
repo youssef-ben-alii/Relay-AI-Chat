@@ -6,7 +6,7 @@ import { LANGS, words } from './langue'
 import { maskSecrets } from './secrets'
 import { exportSession, listSessions } from './session'
 
-const PANE = 'reprise-ia'
+const PANE = 'relay'
 const SITES = {
   chatgpt: { name: 'ChatGPT', home: 'https://chatgpt.com/', link: /^https:\/\/chatgpt\.com\/(g\/[\w-]+\/)?c\/[\w-]+$/ },
   gemini: { name: 'Gemini', home: 'https://gemini.google.com/app', link: /^https:\/\/gemini\.google\.com\/(u\/\d+\/)?app\/\w+$/ },
@@ -21,7 +21,7 @@ const BROWSERS = [
 ]
 const FILE = /^(chatgpt|gemini|claude)-[\p{L}\p{N} ._()-]+\.(md|txt)$/u
 const START: View = { lang: 'fr', source: 'chatgpt', items: [], picked: '', query: '', isBusy: false, isSharing: false, note: '', tone: 'info', file: '' }
-const view = atom({ plugin: 'reprise-ia', key: 'view' } as const, START, { shape: 'view-4' })
+const view = atom({ plugin: 'relay', key: 'view' } as const, START, { shape: 'view-4' })
 
 const ACCENT = '#14b8a6'
 const SHOWN = 30
@@ -99,9 +99,9 @@ async function runInBrowser($: EngineInterface, job: 'liste' | 'export', url: st
     if (await found(id)) return true
     if ((await $.clock.now()) - id > 300_000) {
       throw new Error(t(
-        "pas de réponse du navigateur. Vérifie que l'extension Relay est active et à jour, que tu es connecté et que les téléchargements vont dans « Téléchargements »",
-        'no answer from the browser. Check that the Relay extension is on and up to date, that you are signed in, and that downloads go to your Downloads folder',
-        'el navegador no responde. Comprueba que la extensión Relay está activa y actualizada, que has iniciado sesión y que las descargas van a la carpeta Descargas',
+        "pas de réponse du navigateur. Vérifie que l'extension Relay est installée (tape /relay:relay installer) et à jour, que tu es connecté et que les téléchargements vont dans « Téléchargements »",
+        'no answer from the browser. Check that the Relay extension is installed (type /relay:relay install) and up to date, that you are signed in, and that downloads go to your Downloads folder',
+        'el navegador no responde. Comprueba que la extensión Relay está instalada (escribe /relay:relay instalar) y actualizada, que has iniciado sesión y que las descargas van a la carpeta Descargas',
       ))
     }
     return false
@@ -127,7 +127,7 @@ async function finish($: EngineInterface, action: Action, name: string) {
   const path = `${await downloads($)}/${name}`
   if (action === 'importer') {
     await set($, { isBusy: false, tone: 'ok', note: t('Importée. Claude la reprend dans la discussion.', 'Imported. Claude is picking it up in the chat.', 'Importada. Claude la retoma en el chat.') })
-    await $.command.run({ command: 'reprendre', args: lang === 'fr' ? path : `${path} (${t('', 'answer in English', 'responde en español')})` })
+    await $.command.run({ command: 'relay:reprendre', args: lang === 'fr' ? path : `${path} (${t('', 'answer in English', 'responde en español')})` })
     return
   }
   const head = await $.fs.read(path)
@@ -367,7 +367,7 @@ export const register: Register = on => {
               ))}
             </Box>
             <Text size="footnote" dimColor>{hint(source)}</Text>
-            {source === 'claude-code' && <Button key="handoff" label={t('Continuer cette session dans une autre IA', 'Continue this session in another AI', 'Continuar esta sesión en otra IA')} onPress={() => guard($, $.command.run({ command: 'reprendre', args: t('vers une autre IA', 'to another AI (answer in English)', 'a otra IA (responde en español)') }))} />}
+            {source === 'claude-code' && <Button key="handoff" label={t('Continuer cette session dans une autre IA', 'Continue this session in another AI', 'Continuar esta sesión en otra IA')} onPress={() => guard($, $.command.run({ command: 'relay:reprendre', args: t('vers une autre IA', 'to another AI (answer in English)', 'a otra IA (responde en español)') }))} />}
           </Box>
         )}
 

@@ -16,6 +16,7 @@ Demande : $ARGUMENTS
 
 ## 1. Choisir la discussion
 
+- **`installer`** (`install`, `instalar`) : va à l'étape 7.
 - **`vers <IA>`**, `to <AI>` ou `a <IA>` (« passe à ChatGPT », « continue dans Gemini ») : va à l'étape 6.
 - **Plusieurs, séparées par ` + `** (`fourier + bayes`) : applique les étapes 1 à 4 à chacune, puis l'étape 5 à l'ensemble. Additionne les coûts de l'étape 4 et demande l'accord une seule fois, avant toute lecture.
 - **Fichier `.md` ou `.txt`** (reçu par messagerie) : va à l'étape 3.
@@ -45,7 +46,7 @@ Utilise Claude in Chrome (`mcp__claude-in-chrome__*`), où l'utilisateur est con
    ```
 
    - `en cours` : relis `document.documentElement.dataset.repriseStatus` toutes les 10 secondes, sans relancer l'export. La fenêtre Chrome doit rester visible.
-   - `extension absente` : demande d'installer ou de recharger « Relay » dans `chrome://extensions`, puis recharge l'onglet.
+   - `extension absente` : va à l'étape 7 ; si l'extension est déjà installée, demande de la recharger (⟳) dans `chrome://extensions`, puis recharge l'onglet.
    - `échec` : donne l'erreur et propose le bouton de l'extension, qui fournit un diagnostic.
    - `terminé` : signale les avertissements et les secrets masqués.
 3. Ferme l'onglet que tu as ouvert. Prends dans `~/Downloads` le fichier indiqué ; Chrome peut avoir ajouté ` (1)`, donc prends le plus récent et vérifie que son heure est celle de cet export. S'il n'y est pas, demande où Chrome enregistre ses téléchargements, puis utilise ce dossier à la place de `~/Downloads`.
@@ -90,3 +91,12 @@ Sans autre précision, il s'agit de la session en cours : écris la fiche de mé
 4. Copie-la dans le presse-papiers : `Get-Content -Raw -Encoding UTF8 -LiteralPath <fichier> | Set-Clipboard` (Windows, PowerShell) ou `pbcopy < <fichier>` (Mac).
 5. Ouvre une nouvelle discussion : `Start-Process '<lien>'` (Windows) ou `open '<lien>'` (Mac). Si l'IA n'est pas précisée, demande laquelle avant. Liens : `https://chatgpt.com/#reprise-coller`, `https://gemini.google.com/app#reprise-coller`, `https://claude.ai/new#reprise-coller`. L'extension y colle la fiche sans l'envoyer ; si un texte est déjà écrit, elle demande à l'utilisateur avant de l'ajouter à la suite. Pour une autre IA, ouvre sa page d'accueil : l'utilisateur collera lui-même.
 6. Dis à l'utilisateur de relire la fiche, d'ajouter sa demande, puis d'envoyer. Si rien n'apparaît (extension absente ou ancienne) : Ctrl + V. N'écris et n'envoie rien toi-même sur le site.
+
+## 7. Installer l'extension du navigateur
+
+Chrome, Edge et Brave n'autorisent pas un programme à le faire : l'utilisateur fait trois clics, une seule fois.
+
+1. Lis `installLocation` de `relay` dans `~/.claude/plugins/known_marketplaces.json`. L'extension est dans son sous-dossier `extension` : vérifie qu'il contient `manifest.json`. N'utilise pas le dossier `cache`, qui change à chaque version.
+2. Copie ce chemin complet dans le presse-papiers, sans saut de ligne (`Set-Clipboard` sous Windows, `printf %s … | pbcopy` sur Mac), et affiche-le.
+3. Donne les étapes : ouvrir `chrome://extensions` dans le navigateur utilisé pour ChatGPT ou Gemini (le même que celui du panneau : Chrome, sinon Brave, sinon Edge) ; activer le **mode développeur** ; cliquer sur **Charger l'extension non empaquetée**, coller le chemin et valider. Recharger ensuite les onglets ChatGPT, Gemini et Claude déjà ouverts.
+4. Après une mise à jour de Relay, il faut cliquer sur ⟳ sur la carte de Relay dans `chrome://extensions`.

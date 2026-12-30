@@ -1,0 +1,5 @@
+{
+  "name": "relay",
+  "owner": { "name": "youssef-ben-alii" },
+  "plugins": [{ "name": "relay", "source": "./panneau" }]
+}

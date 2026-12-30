@@ -4,14 +4,29 @@ Exporte une discussion ChatGPT, Gemini ou Claude (claude.ai) en Markdown et la r
 
 ## Installation
 
-Donne ce dossier à Claude Code et demande « installe Relay ».
+Il faut Claude Code 2.1.275 ou plus récent.
 
-**Étape pour Claude** : copie les trois dossiers de `skill` dans `~/.claude/skills` (demande avant d'écraser une version existante ; `relay` et `continuo` ont besoin de `reprendre`), puis donne à l'utilisateur le chemin complet du dossier `extension` et les étapes ci-dessous.
+**1. Relay dans Claude Code** (le panneau et les commandes). Au choix :
 
-**Étape manuelle** (Chrome, Edge ou Brave) :
+- Colle cette phrase dans Claude Code :
+
+  > Installe Relay avec `claude plugin install relay --marketplace youssef-ben-alii/Relay-AI-Chat`, puis guide-moi pour l'extension du navigateur en suivant l'étape 7 du skill `reprendre` de ce plugin.
+
+- Ou, dans un terminal :
+
+  ```
+  claude plugin install relay --marketplace youssef-ben-alii/Relay-AI-Chat
+  ```
+
+Ouvre ensuite une nouvelle session.
+
+**2. L'extension du navigateur** (Chrome, Edge ou Brave), une seule fois. Le navigateur interdit à un programme de l'installer à ta place. Tape `/relay installer` : Claude copie le chemin du dossier et te guide.
+
 1. Ouvre `chrome://extensions` et active le **mode développeur**.
-2. Clique sur **Charger l'extension non empaquetée** et choisis le dossier `extension`.
+2. Clique sur **Charger l'extension non empaquetée**, colle le chemin et valide.
 3. Épingle « Relay » dans la barre du navigateur.
+
+**Mettre à jour** : `claude plugin marketplace update relay`, puis `claude plugin update relay@relay`, puis ⟳ sur la carte de Relay dans `chrome://extensions`.
 
 ## Panneau dans Claude Code
 
@@ -42,6 +57,7 @@ Français, English ou Español : choisis en haut du panneau, ou avec **FR / EN /
 | Commande | Effet |
 |---|---|
 | `/reprendre` | Reprend le dernier export |
+| `/reprendre installer` | Guide l'installation de l'extension du navigateur |
 | `/reprendre bayes` | Cherche une discussion par mot-clé, et l'exporte depuis le site si besoin |
 | `/reprendre liste` | Montre les exports et les discussions récentes |
 | `/reprendre https://…` (lien ChatGPT, Gemini ou Claude) | Exporte cette discussion, puis la reprend |

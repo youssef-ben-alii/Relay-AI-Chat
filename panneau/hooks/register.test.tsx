@@ -3,9 +3,9 @@ import { expect, mock, test } from 'claude-code/testing'
 import { readLine } from './session'
 
 const PANE = {
-  plugin: 'reprise-ia',
+  plugin: 'relay',
   component: 'Pane',
-  requestId: 'reprise-ia',
+  requestId: 'relay',
   surface: 'desktop',
   props: { title: 'Relay', isFocused: false, bodyColumns: 40, placement: 'dock', scroll: { offset: 0, bodyRows: 20 }, view: {} },
 } as const
@@ -68,7 +68,7 @@ test('liste Gemini, puis import et export', async ($, on) => {
   expect(commands.length).toBe(0)
   files.set(`${DIR}gemini-ma-discussion (1).md`, { text: `---\nurl: ${URL_OK}\navertissements: ["une image.","un fichier."]\n`, mtimeMs: 1_002_500 })
   await clock.advance(1000)
-  expect(commands[0].command).toBe('reprendre')
+  expect(commands[0].command).toBe('relay:reprendre')
   expect(commands[0].args).toBe(`${DIR}gemini-ma-discussion (1).md`)
 
   // Fichier déjà présent : pas besoin du navigateur.
@@ -183,7 +183,7 @@ test('la barre ouvre puis cache le panneau', async ($, on) => {
   on('ui.open', (_: any, e: any) => (open.add(e.id), { value: { isPlaced: true } }))
   on('ui.close', (_: any, e: any) => (open.delete(e.id), { value: undefined }))
   on('ui.panes', () => ({ value: [...open].map(id => ({ id, title: id, isPlaced: true, isShown: true, isFocused: false })) }))
-  const ui = await $.ui.mount({ plugin: 'reprise-ia', component: 'AbovePrompt', surface: 'desktop', props: { bodyColumns: 80, hasSurvey: false } } as any)
+  const ui = await $.ui.mount({ plugin: 'relay', component: 'AbovePrompt', surface: 'desktop', props: { bodyColumns: 80, hasSurvey: false } } as any)
   await ui.press({ key: 'toggle' })
   expect(open.size).toBe(1)
   await ui.press({ key: 'toggle' })

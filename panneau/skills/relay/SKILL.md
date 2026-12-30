@@ -5,6 +5,6 @@ argument-hint: "[keyword | list | link | file.md | to chatgpt]"
 disable-model-invocation: true
 ---
 
-Read `~/.claude/skills/reprendre/SKILL.md` and follow it exactly, with this request in place of its own request. Reply in the user's language.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/reprendre/SKILL.md` and follow it exactly, with this request in place of its own request. Reply in the user's language.
 
 Request: $ARGUMENTS

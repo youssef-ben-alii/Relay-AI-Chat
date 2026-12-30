@@ -19,6 +19,6 @@ export type View = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'reprise-ia': { view: Shaped<View> }
+    relay: { view: Shaped<View> }
   }
 }
