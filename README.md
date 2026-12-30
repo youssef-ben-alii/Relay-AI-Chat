@@ -12,7 +12,7 @@ You need Claude Code 2.1.275 or later.
 
 - Paste this into Claude Code:
 
-  > Install Relay with `claude plugin install relay --marketplace youssef-ben-alii/Relay-AI-Chat`, then guide me through the browser extension by following step 7 of this plugin's `reprendre` skill. Answer in English.
+  > Install Relay with `claude plugin install relay --marketplace youssef-ben-alii/Relay-AI-Chat`, then guide me through the browser extension by following step 7 of this plugin's `relay` skill. Answer in English.
 
 - Or, in a terminal:
 
