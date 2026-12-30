@@ -4,6 +4,8 @@
 
 Exports a ChatGPT, Gemini or Claude (claude.ai) conversation to Markdown and picks it up in Claude Code, reading as little as possible. The extension sends nothing to any server.
 
+![The Relay panel in Claude Code](docs/panel.png)
+
 ## Installation
 
 You need Claude Code 2.1.275 or later.

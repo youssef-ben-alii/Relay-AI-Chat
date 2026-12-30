@@ -4,6 +4,8 @@
 
 Exporte une discussion ChatGPT, Gemini ou Claude (claude.ai) en Markdown et la reprend dans Claude Code en lisant le minimum. Rien n'est envoyé à un serveur par l'extension.
 
+![Le panneau Relay dans Claude Code](docs/panel.png)
+
 ## Installation
 
 Il faut Claude Code 2.1.275 ou plus récent.
