@@ -39,9 +39,17 @@ function world(on: any) {
   return { files, ran, commands, clock }
 }
 
+// Le panneau démarre en anglais ; ces tests vérifient les textes français.
+async function mountFr($: any, on: any) {
+  on('store.set', () => ({ value: { isSet: true, version: 1 } }))
+  const ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'lang-fr' })
+  return ui
+}
+
 test('liste Gemini, puis import et export', async ($, on) => {
   const { files, ran, commands, clock } = world(on)
-  const ui = await $.ui.mount(PANE)
+  const ui = await mountFr($, on)
   await ui.press({ key: 'tab-gemini' })
   await ui.press({ key: 'load' })
   expect(ran[0]!.at(-1)).toBe(`exit (Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = '"C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe" https://gemini.google.com/app#reprise-liste-1000000-fr' }).ReturnValue`)
@@ -123,7 +131,7 @@ test('session Claude Code', async ($, on) => {
   ].join('\n')
   files.set(path, { text, mtimeMs: 5 })
   files.set(`${DIR}claude-code-mon-ete-1970-01-01.md`, { text: 'ancien', mtimeMs: 1 })
-  const ui = await $.ui.mount(PANE)
+  const ui = await mountFr($, on)
   expect(await ui.find({ key: 'tab-claude-code' })).toBeUndefined()
   await ui.press({ key: 'tab-claude' })
   await ui.press({ key: 'tab-claude-code' })
@@ -143,7 +151,7 @@ test('session Claude Code', async ($, on) => {
 
 test('erreur de la page et absence de réponse', async ($, on) => {
   const { files, clock } = world(on)
-  const ui = await $.ui.mount(PANE)
+  const ui = await mountFr($, on)
   await ui.press({ key: 'load' })
   files.set(`${DIR}reprise-1000000.json`, { text: '{"erreur":"non connecté"}', mtimeMs: 1 })
   await clock.advance(1000)
@@ -160,6 +168,7 @@ test('langue', async ($, on) => {
   const saved: any[] = []
   on('store.set', (_: any, e: any) => (saved.push(e.value), { value: { isSet: true, version: 1 } }))
   const ui = await $.ui.mount(PANE)
+  expect(await ui.find({ type: 'Text', text: 'Your ChatGPT conversations' })).toBeDefined() // anglais par défaut
   await ui.press({ key: 'lang-es' })
   expect(saved).toEqual(['es'])
   expect(await ui.find({ type: 'Text', text: 'Tus conversaciones de ChatGPT' })).toBeDefined()
@@ -195,7 +204,7 @@ test('la barre ouvre puis cache le panneau', async ($, on) => {
   const pane = await $.ui.mount(PANE)
   await pane.press({ key: 'tab-fichiers' })
   await pane.press({ key: 'gemini-a.md' })
-  expect(await pane.find({ type: 'Text', text: 'Partager une discussion' })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: 'Share a conversation' })).toBeDefined()
   expect(await pane.find({ key: 'import' })).toBeDefined()
   await pane.unmount()
   await ui.unmount()

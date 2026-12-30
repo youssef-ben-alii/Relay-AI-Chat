@@ -20,7 +20,7 @@ const BROWSERS = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 ]
 const FILE = /^(chatgpt|gemini|claude)-[\p{L}\p{N} ._()-]+\.(md|txt)$/u
-const START: View = { lang: 'fr', source: 'chatgpt', items: [], picked: '', query: '', isBusy: false, isSharing: false, note: '', tone: 'info', file: '' }
+const START: View = { lang: 'en', source: 'chatgpt', items: [], picked: '', query: '', isBusy: false, isSharing: false, note: '', tone: 'info', file: '' }
 const view = atom({ plugin: 'relay', key: 'view' } as const, START, { shape: 'view-4' })
 
 const ACCENT = '#14b8a6'
@@ -262,7 +262,7 @@ const openShare = async ($: EngineInterface) => {
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const saved = await $.store.get('lang')
-    const lang = LANGS.find(l => l.id === saved)?.id ?? 'fr'
+    const lang = LANGS.find(l => l.id === saved)?.id ?? 'en'
     const t = words(lang)
     await $.command.register({ name: 'relay-panel', description: t('Ouvre ou cache le panneau Relay', 'Open or hide the Relay panel', 'Abre u oculta el panel Relay') })
     await set($, { lang, isBusy: false, note: '', file: '' }) // une attente ne survit pas à un rechargement

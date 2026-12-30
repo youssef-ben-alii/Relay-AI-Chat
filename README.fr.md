@@ -32,7 +32,7 @@ Ouvre ensuite une nouvelle session.
 
 ## Panneau dans Claude Code
 
-Le dossier `panneau` est un mod de Claude Code. **⟲ Relay**, au-dessus de la zone de saisie, ouvre ou cache le panneau (ou tape `/relay-panel`).
+Le dossier `panneau` est un mod de Claude Code. **⟲ Relay**, au-dessus de la zone de saisie, ouvre ou cache le panneau (ou tape `/relay-panel`). Il démarre en anglais : choisis **Français** en haut.
 
 1. Choisis l'IA, puis **Charger mes discussions**.
 2. Choisis la discussion ; la recherche filtre les titres.

@@ -32,7 +32,7 @@ Then open a new session.
 
 ## The panel in Claude Code
 
-**⟲ Relay**, above the prompt box, opens or hides the panel (or type `/relay-panel`). It starts in French: choose **English** at the top.
+**⟲ Relay**, above the prompt box, opens or hides the panel (or type `/relay-panel`).
 
 1. Choose the AI, then load your conversations.
 2. Choose a conversation; the search box filters titles.
