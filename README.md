@@ -60,10 +60,10 @@ French, English or Spanish: choose at the top of the panel, or with **FR / EN / 
 |---|---|
 | `/relay` | Resumes the latest export |
 | `/relay install` | Guides you through installing the browser extension |
-| `/relay [name conversation]` | Finds a conversation by keyword, and exports it from the site if needed |
+| `/relay [conversation name]` | Finds a conversation by keyword, and exports it from the site if needed |
 | `/relay list` | Shows exports and recent conversations |
 | `/relay https://…` (ChatGPT, Gemini or Claude link) | Exports that conversation, then resumes it |
-| `/relay [name conversation 1] + [name conversation 2]` | Combines several conversations and points out contradictions |
+| `/relay [conversation name 1] + [conversation name 2]` | Combines several conversations and points out contradictions |
 | `/relay to chatgpt` | Summarizes the current session, opens a new ChatGPT conversation (or `gemini`, `claude`) and pastes the summary. Review it, then send it yourself (do this before your quota runs out) |
 | `/relay path/to/file.md` | Imports a file, for example one someone sent you |
 
