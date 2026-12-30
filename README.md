@@ -1,87 +1,91 @@
 # Relay
 
-Exporte une discussion ChatGPT, Gemini ou Claude (claude.ai) en Markdown et la reprend dans Claude Code en lisant le minimum. Rien n'est envoyé à un serveur par l'extension.
+[Français](README.fr.md)
+
+Exports a ChatGPT, Gemini or Claude (claude.ai) conversation to Markdown and picks it up in Claude Code, reading as little as possible. The extension sends nothing to any server.
 
 ## Installation
 
-Il faut Claude Code 2.1.275 ou plus récent.
+You need Claude Code 2.1.275 or later.
 
-**1. Relay dans Claude Code** (le panneau et les commandes). Au choix :
+**1. Relay in Claude Code** (the panel and the commands). Either:
 
-- Colle cette phrase dans Claude Code :
+- Paste this into Claude Code:
 
-  > Installe Relay avec `claude plugin install relay --marketplace youssef-ben-alii/Relay-AI-Chat`, puis guide-moi pour l'extension du navigateur en suivant l'étape 7 du skill `reprendre` de ce plugin.
+  > Install Relay with `claude plugin install relay --marketplace youssef-ben-alii/Relay-AI-Chat`, then guide me through the browser extension by following step 7 of this plugin's `reprendre` skill. Answer in English.
 
-- Ou, dans un terminal :
+- Or, in a terminal:
 
   ```
   claude plugin install relay --marketplace youssef-ben-alii/Relay-AI-Chat
   ```
 
-Ouvre ensuite une nouvelle session.
+Then open a new session.
 
-**2. L'extension du navigateur** (Chrome, Edge ou Brave), une seule fois. Le navigateur interdit à un programme de l'installer à ta place. Tape `/relay installer` : Claude copie le chemin du dossier et te guide.
+**2. The browser extension** (Chrome, Edge or Brave), once. Browsers don't let a program install it for you. Type `/relay install`: Claude copies the folder path and guides you.
 
-1. Ouvre `chrome://extensions` et active le **mode développeur**.
-2. Clique sur **Charger l'extension non empaquetée**, colle le chemin et valide.
-3. Épingle « Relay » dans la barre du navigateur.
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked**, paste the path and confirm.
+3. Pin "Relay" to the browser toolbar.
 
-**Mettre à jour** : `claude plugin marketplace update relay`, puis `claude plugin update relay@relay`, puis ⟳ sur la carte de Relay dans `chrome://extensions`.
+**Updating**: `claude plugin marketplace update relay`, then `claude plugin update relay@relay`, then ⟳ on the Relay card in `chrome://extensions`.
 
-## Panneau dans Claude Code
+## The panel in Claude Code
 
-Le dossier `panneau` est un mod de Claude Code. **⟲ Relay**, au-dessus de la zone de saisie, ouvre ou cache le panneau (ou tape `/relay-panel`).
+**⟲ Relay**, above the prompt box, opens or hides the panel (or type `/relay-panel`). It starts in French: choose **English** at the top.
 
-1. Choisis l'IA, puis **Charger mes discussions**.
-2. Choisis la discussion ; la recherche filtre les titres.
-3. **Importer dans Claude** la reprend dans la session en cours. **Exporter le fichier** crée le `.md` à envoyer à quelqu'un ; **Ouvrir le dossier** montre où il est. **Partager…** ouvre la fenêtre de partage de Windows avec le fichier joint : WhatsApp, Outlook, Teams, etc., selon les applications installées. Le fichier part en `.txt`, lisible sur tous les téléphones ; Relay l'importe comme un `.md`. Si `/reprendre` a déjà créé une fiche pour cette discussion, elle est placée en tête : le destinataire reprend sans tout relire. Le panneau indique si elle manque.
+1. Choose the AI, then load your conversations.
+2. Choose a conversation; the search box filters titles.
+3. Import it into the current session, export it as a `.md` file, or share it. On Windows, sharing opens the system share window with the file attached (WhatsApp, Outlook, Teams, etc., depending on your apps); on Mac, the file is shown in Finder. The shared file is a `.txt`, readable on any phone, and Relay imports it like a `.md`. If a summary of the conversation already exists, it goes at the top, so the recipient doesn't have to reread everything.
 
-**↗ Partager**, à côté de **⟲ Relay**, ouvre le panneau pour partager directement : IA, discussion, puis application. Rien n'est envoyé avant que tu choisisses un destinataire. Sur Mac, le fichier s'affiche dans le Finder, à partager de là.
+Nothing is sent until you choose a recipient.
 
-L'onglet **Claude** a deux modes, comme l'app : **Chat** (discussions de claude.ai) et **Code**. **Code** liste les 60 sessions les plus récentes enregistrées sur ce PC (pas celles du cloud), sans navigateur ni extension. L'export garde tes messages et les réponses de Claude ; les commandes, leurs résultats et le contenu des fichiers n'y sont pas. Les secrets repérés sont masqués, mais relis le fichier avant de l'envoyer. Pour simplement continuer une session, rouvre-la dans Claude Code.
+The **Claude** tab has two modes: **Chat** (claude.ai conversations) and **Code**. **Code** lists the 60 most recent sessions saved on this computer (not cloud ones), with no browser or extension needed. The export keeps your messages and Claude's replies, but not commands, their results or file contents.
 
-L'onglet **Fichiers** liste les `chatgpt-*`, `gemini-*` et `claude-*` (`.md` ou `.txt`) de Téléchargements. Un fichier reçu doit garder son nom.
+The files tab lists the `chatgpt-*`, `gemini-*` and `claude-*` files (`.md` or `.txt`) in your Downloads folder. A file you receive must keep its name.
 
-Le panneau ouvre un onglet dans Chrome, Brave ou Edge (le premier trouvé, dans cet ordre), en arrière-plan, que l'extension ferme quand elle a fini. Le navigateur affiche alors un bandeau disant que « Relay » le débogue : c'est normal, ne clique pas sur **Annuler**. Lister et exporter ne consomment aucun token ; importer en consomme, car Claude lit la fiche. Il faut Windows, ou un Mac avec Chrome ; l'extension à jour ; et les téléchargements dans le dossier Téléchargements.
+For websites, the panel opens a background tab in Chrome, Brave or Edge (the first one found, in that order), and the extension closes it when done. The browser then shows a banner saying "Relay" is debugging it: this is expected, don't click **Cancel**. Listing and exporting use no tokens; importing does, because Claude reads the summary. You need Windows, or a Mac with Chrome, and downloads must go to your Downloads folder.
 
-## Langue
+## Language
 
-Français, English ou Español : choisis en haut du panneau, ou avec **FR / EN / ES** dans le menu de l'extension. L'extension suit la langue du panneau dès la prochaine liste ou le prochain export lancé depuis celui-ci. Les discussions ne sont pas traduites, et les repères des fichiers (`titre:`, `# Fiche de reprise`, `[fichier : …]`) restent en français : un fichier exporté dans une langue s'ouvre dans les autres. `/relay`, `/reprendre` et `/continuo` font la même chose. `/continue` n'est pas possible : Claude Code l'utilise déjà.
+French, English or Spanish: choose at the top of the panel, or with **FR / EN / ES** in the extension menu. Conversations are not translated, and the markers inside files (`titre:`, `# Fiche de reprise`, `[fichier : …]`) stay in French so that a file exported in one language opens in the others. `/relay`, `/reprendre` and `/continuo` do the same thing. `/continue` is not possible: Claude Code already uses it.
 
-## Utilisation sans le panneau
+## Without the panel
 
-1. Dans une discussion ChatGPT, Gemini ou Claude, ouvre le menu Relay, puis **Copier la demande de fiche**. Colle-la dans la discussion et attends la réponse. Si tu n'as plus de quota, saute cette étape : Claude créera la fiche, en lisant la discussion une fois.
-2. Clique sur **Exporter la discussion**.
-3. Dans Claude Code : `/reprendre`.
+1. In a ChatGPT, Gemini or Claude conversation, open the Relay menu and copy the summary request. Paste it into the conversation and wait for the answer. If you have no quota left, skip this step: Claude will write the summary by reading the conversation once.
+2. Export the conversation from the same menu.
+3. In Claude Code: `/relay`.
 
-| Commande | Effet |
+| Command | Effect |
 |---|---|
-| `/reprendre` | Reprend le dernier export |
-| `/reprendre installer` | Guide l'installation de l'extension du navigateur |
-| `/reprendre bayes` | Cherche une discussion par mot-clé, et l'exporte depuis le site si besoin |
-| `/reprendre liste` | Montre les exports et les discussions récentes |
-| `/reprendre https://…` (lien ChatGPT, Gemini ou Claude) | Exporte cette discussion, puis la reprend |
-| `/reprendre fourier + bayes` | Réunit plusieurs discussions et signale leurs contradictions |
-| `/reprendre vers chatgpt` | Écrit la fiche de la session en cours, ouvre une nouvelle discussion ChatGPT (ou `gemini`, `claude`) et l'y colle. Relis-la, puis envoie-la toi-même (à faire avant la fin du quota) |
-| `/reprendre chemin/du/fichier.md` | Importe un fichier, par exemple reçu de quelqu'un |
+| `/relay` | Resumes the latest export |
+| `/relay install` | Guides you through installing the browser extension |
+| `/relay bayes` | Finds a conversation by keyword, and exports it from the site if needed |
+| `/relay list` | Shows exports and recent conversations |
+| `/relay https://…` (ChatGPT, Gemini or Claude link) | Exports that conversation, then resumes it |
+| `/relay fourier + bayes` | Combines several conversations and points out contradictions |
+| `/relay to chatgpt` | Summarizes the current session, opens a new ChatGPT conversation (or `gemini`, `claude`) and pastes the summary. Review it, then send it yourself (do this before your quota runs out) |
+| `/relay path/to/file.md` | Imports a file, for example one someone sent you |
 
-Si tu as continué une discussion après l'avoir reprise, réexporte-la : `/reprendre` lit seulement les nouveaux messages et met la fiche à jour.
+If you continued a conversation after resuming it, export it again: `/relay` reads only the new messages and updates the summary.
 
-L'export depuis `/reprendre` demande [Claude in Chrome](https://chromewebstore.google.com/detail/fcoeoabgfenejglbffodgkkbkcdhcgfn), connecté au même compte que Claude Code. Il masque toujours les secrets repérés. Le menu de l'extension marche sans lui.
+Exporting from `/relay` requires [Claude in Chrome](https://chromewebstore.google.com/detail/fcoeoabgfenejglbffodgkkbkcdhcgfn), signed in to the same account as Claude Code. The extension menu works without it.
 
-**Partager** : envoie le fichier `.md`. L'autre personne l'ouvre avec `/reprendre`. Relis-le avant : la détection des secrets ne trouve pas tout.
+## Limits
 
-## Limites
+- **Secrets**: common passwords, keys and tokens, PINs, bank cards and IBANs are masked, in French, English and Spanish. Emails, phone numbers, addresses and names are not, nor is a password written with no word announcing it. Always review a file before sending it. Sharing from the panel and exporting from `/relay` always mask; the extension menu's "export as is" option masks nothing.
+- **Debugger permission**: it is broad. The extension uses it only to keep the tab opened by the panel active: without it, ChatGPT doesn't load messages in a hidden tab.
+- **Clipboard permission**: used only to paste the summary into a new conversation. Anything else is ignored, and if you have already typed something, the extension asks before adding the summary after it.
+- **Site access**: the extension has permanent access to chatgpt.com, gemini.google.com and claude.ai, needed for exports started by Claude or the panel.
+- ChatGPT, Gemini and Claude only. Claude artifact contents are not exported. A Claude Code session may contain messages undone by rewinding. The panel lists about 100 conversations per site. If a site changes its page, exporting may break.
+- Images and attachments are not exported: only their names are, with a warning. Put useful files next to the export, and download AI-generated ones quickly, as they can expire.
+- Only the displayed version of each reply is exported, not regenerated ones.
 
-- Secrets masqués : mots de passe, clés et jetons courants, codes PIN, cartes bancaires et IBAN, en français, anglais et espagnol. Les e-mails, téléphones, adresses et noms ne le sont pas, ni un mot de passe écrit sans aucun mot qui l'annonce. Relis toujours avant d'envoyer. **Partager…** masque toujours la copie envoyée ; dans le menu de l'extension, **Exporter tel quel** ne masque rien.
-- L'autorisation « débogueur » est large. L'extension ne s'en sert que pour garder actif l'onglet ouvert par le panneau : sans elle, ChatGPT ne charge pas les messages d'un onglet caché.
-- L'autorisation « presse-papiers » sert seulement à coller la fiche dans une nouvelle discussion. Tout autre contenu est ignoré, et si un texte est déjà écrit, l'extension demande avant d'ajouter la fiche à la suite.
-- L'extension a un accès permanent à chatgpt.com, gemini.google.com et claude.ai, nécessaire pour l'export lancé par Claude ou par le panneau.
-- ChatGPT, Gemini et Claude seulement. Le contenu des artefacts Claude n'est pas exporté. Une session Claude Code peut contenir des messages annulés par un retour en arrière. Le panneau liste environ 100 discussions par site. Si un site change sa page, l'export peut casser.
-- Le contenu des images et des fichiers joints n'est pas exporté : seuls leurs noms le sont, avec un avertissement. Mets les fichiers utiles à côté de l'export ; télécharge vite ceux créés par l'IA, car ils peuvent expirer.
-- Seule la version affichée de chaque réponse est exportée, pas les réponses régénérées.
+## Tests
 
-## Test
+- Extension: run `python -m http.server` in this folder, then open `http://localhost:8000/test/test.html`. The page must show "OK".
+- Panel: `claude plugin test panneau`.
 
-- Extension : `python -m http.server` dans ce dossier, puis ouvre `http://localhost:8000/test/test.html`. La page doit afficher « OK ».
-- Panneau : `claude plugin test panneau`.
+## License
+
+[MIT](LICENSE)

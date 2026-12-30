@@ -1,6 +1,7 @@
 {
   "name": "relay",
-  "version": "0.10.0",
+  "version": "0.10.1",
+  "license": "MIT",
   "description": "Relay : importer, partager ou exporter une discussion ChatGPT, Gemini ou Claude",
   "types": "./types/index.d.ts"
 }
